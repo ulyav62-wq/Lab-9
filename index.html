@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Трекер расходов</title>
+<link href="css/style.css" rel="stylesheet">
+</head>
+<body>
+
+<!-- ============ САЙДБАР ============ -->
+<aside class="sidebar" id="sidebar">
+  <div class="side-logo">💰 Трекер расходов</div>
+  <nav class="side-nav">
+    <a href="#" class="side-link active" data-page="Обзор"><span>📊</span> Обзор</a>
+    <a href="#" class="side-link" data-page="Операции"><span>💵</span> Операции</a>
+    <a href="#" class="side-link" data-page="Категории"><span>📁</span> Категории</a>
+    <a href="#" class="side-link" data-page="Бюджет"><span>🎯</span> Бюджет</a>
+    <a href="#" class="side-link" data-page="Счета"><span>💳</span> Счета</a>
+    <a href="#" class="side-link" data-page="Статистика"><span>📈</span> Статистика</a>
+    <a href="#" class="side-link" data-page="Настройки"><span>⚙</span> Настройки</a>
+  </nav>
+  <div class="side-footer">
+    <div class="avatar">ЕК</div>
+    <div>
+      <b>Екатерина</b><br><small class="dim">21 дек 2026, 21:17</small>
+    </div>
+  </div>
+</aside>
+<div class="overlay" id="overlay"></div>
+
+<!-- ============ ОСНОВНАЯ ОБЛАСТЬ ============ -->
+<main class="main">
+
+  <!-- Шапка -->
+  <header class="topbar">
+    <div>
+      <h1>Трекер расходов</h1>
+      <p class="dim">Контролируйте финансы. Анализируйте траты. Достигайте целей</p>
+    </div>
+    <div class="topbar-actions">
+      <button class="burger" id="burgerBtn">☰</button>
+      <select class="select" id="periodSelect">
+        <option value="month">Этот месяц</option>
+        <option value="prev">Прошлый месяц</option>
+        <option value="all">Всё время</option>
+      </select>
+      <button class="btn-primary" id="openModalBtn">＋ Добавить операцию</button>
+    </div>
+  </header>
+
+  <!-- Карточки статистики -->
+  <section class="stat-grid" id="statGrid">
+    <div class="stat-card">
+      <span class="stat-ico green">↑</span>
+      <small class="dim">Доходы</small>
+      <div class="stat-value" id="statIncome">—</div>
+      <small class="dim" id="statIncomeSub"></small>
+    </div>
+    <div class="stat-card">
+      <span class="stat-ico red">↓</span>
+      <small class="dim">Расходы</small>
+      <div class="stat-value" id="statExpense">—</div>
+      <small class="dim" id="statExpenseSub"></small>
+    </div>
+    <div class="stat-card">
+      <span class="stat-ico blue">＝</span>
+      <small class="dim">Баланс</small>
+      <div class="stat-value" id="statBalance">—</div>
+      <small class="dim">Доходы − расходы за период</small>
+    </div>
+    <div class="stat-card">
+      <span class="stat-ico purple">◎</span>
+      <small class="dim">Бюджет на месяц</small>
+      <div class="stat-value" id="statBudget">—</div>
+      <div class="progress"><div class="progress-bar" id="budgetBar"></div></div>
+      <small class="dim" id="statBudgetSub"></small>
+    </div>
+  </section>
+
+  <!-- Диаграмма по категориям + динамика -->
+  <section class="row-2">
+    <div class="panel">
+      <h3>Расходы по категориям</h3>
+      <div class="donut-wrap">
+        <div class="donut-box" id="donutBox"></div>
+        <table class="cat-table" id="catTable"></table>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-head">
+        <h3>Динамика расходов</h3>
+        <span class="dim small" id="chartCaption"></span>
+      </div>
+      <div class="chart" id="barChart"></div>
+      <div class="chart-axis" id="chartAxis"></div>
+    </div>
+  </section>
+
+  <!-- Последние операции -->
+  <section class="panel">
+    <div class="panel-head">
+      <h3 id="opsTitle">Последние операции</h3>
+      <span class="badge" id="opsBadge"></span>
+    </div>
+
+    <!-- Фильтры и поиск -->
+    <div class="filters">
+      <div class="chip-group" id="typeChips">
+        <button class="chip active" data-type="all">Все операции</button>
+        <button class="chip" data-type="expense">Расход</button>
+        <button class="chip" data-type="income">Доход</button>
+      </div>
+      <select class="select" id="catFilter">
+        <option value="all">Все категории</option>
+      </select>
+      <select class="select" id="accountFilter">
+        <option value="all">Все счета</option>
+      </select>
+      <input class="input" id="searchInput" type="search" placeholder="🔍 Поиск по описанию...">
+    </div>
+
+    <div class="filter-summary" id="filterSummary"></div>
+
+    <!-- Таблица операций -->
+    <div class="table-wrap">
+      <table class="ops-table">
+        <thead>
+          <tr><th>Дата</th><th>Описание</th><th>Категория</th><th>Счёт</th><th>Сумма</th><th></th></tr>
+        </thead>
+        <tbody id="opsBody"></tbody>
+      </table>
+    </div>
+    <div class="empty" id="emptyState">
+      <div class="empty-ico">🗂</div>
+      <b>Операций не найдено</b>
+      <p class="dim">Измените фильтры или добавьте первую операцию</p>
+      <button class="btn-primary" onclick="openModal()">＋ Добавить операцию</button>
+    </div>
+  </section>
+</main>
+
+<!-- ============ МОДАЛКА ДОБАВЛЕНИЯ ОПЕРАЦИИ ============ -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-head">
+      <b>Добавить операцию</b>
+      <button class="close-btn" id="closeModalBtn">✕</button>
+    </div>
+
+    <!-- Переключатель расход/доход -->
+    <div class="seg-group" id="typeSeg">
+      <button class="seg expense active" data-type="expense">− Расход</button>
+      <button class="seg income" data-type="income">＋ Доход</button>
+    </div>
+
+    <form id="opForm" novalidate>
+      <div class="form-row">
+        <div class="form-col">
+          <label>Сумма *</label>
+          <input class="input" type="number" id="fAmount" placeholder="1 200" step="0.01" min="0">
+          <small class="field-error" id="errAmount"></small>
+        </div>
+        <div class="form-col">
+          <label>Дата *</label>
+          <input class="input" type="date" id="fDate">
+          <small class="field-error" id="errDate"></small>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-col">
+          <label>Категория *</label>
+          <select class="input" id="fCategory">
+            <option value="">Выберите категорию</option>
+          </select>
+          <small class="field-error" id="errCategory"></small>
+        </div>
+        <div class="form-col">
+          <label>Счёт</label>
+          <select class="input" id="fAccount">
+            <option>Карта Сбербанка</option>
+            <option>Наличные</option>
+          </select>
+        </div>
+      </div>
+      <label>Описание</label>
+      <textarea class="input" id="fComment" rows="2" placeholder="Например: Пятёрочка, продукты на неделю"></textarea>
+      <div class="form-msg error" id="formError"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn-ghost" id="cancelBtn">Отмена</button>
+        <button type="submit" class="btn-primary">Добавить</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Тост -->
+<div class="toast" id="toast"></div>
+
+<script src="js/script.js"></script>
+</body>
+</html>
